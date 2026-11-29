@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (2026-11-29)
+
+Listing description with more detail: theme adaptation, fixing a forgotten timer with `+22m`, keyboard shortcuts, pause on lock as an option, the plain JSON file. Preview with four clearly different fonts and themes, and a demo GIF in the README.
+
 ## 1.1.0 (2026-11-29)
 
 The panel list shows seconds; the bar stays at minutes. In the panel, the time shown in the bar has the bar's color. The name field of a new project shows a dimmed "Title". When editing, the time field puts the cursor behind the current time, so a change is typed next to it ("31h15m+22m"). Running green and paused red adjust to the theme so they stay readable, also on light themes. Times in the bar and the list use the digits of the Omarchy language. New README opening, preview with four themes, and a thank-you to Billing Timer. New IPC methods `open` and `close`. The default data folder and file are readable only by the user (0700/0600), also for files created by 1.0.0.
