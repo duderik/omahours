@@ -2,7 +2,7 @@
 
 Time tracking that takes as little room as possible in your Omarchy bar ($\color{#4ade80}\texttt{4h37m}$) and is super easy to use.
 
-Right-click starts or pauses, left-click switches projects. Lock the screen and the clock stops with you. Your times stay in one small file on your machine: no account, no cloud, nothing sent anywhere.
+Right-click starts or pauses, left-click switches projects. If you like, the clock stops while the screen is locked. Your times stay in one small file on your machine: no account, no cloud, nothing sent anywhere.
 
 ![Omahours panel](preview.png)
 
@@ -10,10 +10,12 @@ Right-click starts or pauses, left-click switches projects. Lock the screen and 
 
 - The bar shows your last project's time in whole minutes: `40m`, `22h2m`.
 - One project runs at a time; starting another pauses the current one.
-- Suspend pauses it too, and it continues when you're back.
+- Optional: locking the screen or suspending pauses it, and it continues when you're back.
 - Green while running, red while paused, readable on every theme, or plain like your other bar icons.
-- Every panel action has a key.
+- Every action has a keyboard shortcut.
 - The file is plain JSON. Keep it in your Dropbox, or any other folder you sync, and your times follow you to your other machines.
+
+![Omahours demo: add a project, add time, start, switch, stop](demo.gif)
 
 ## Install
 

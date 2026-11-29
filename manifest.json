@@ -5,7 +5,7 @@
   "version": "1.1.0",
   "author": "Erik Scholz",
   "license": "MIT",
-  "description": "Time tracking that takes as little room as possible in your Omarchy bar and is super easy to use. Pauses when you lock the screen. No account, no subscription, nothing sent anywhere.",
+  "description": "Time tracking that takes only a few characters in your Omarchy bar and adapts to whichever Omarchy theme you use. Right-click starts or pauses, left-click opens your project list. Forgot the timer? Type +22m or -90m to fix it. Every action has a keyboard shortcut, and if you like, the timer pauses while the screen is locked. Your times stay in one plain JSON file you can sync, for example with Dropbox. No account, nothing sent anywhere.",
   "kinds": [
     "bar-widget"
   ],

@@ -4,6 +4,7 @@ Omarchy bar plugin "Omahours" (Quickshell/QML). Public repository: nothing priva
 
 - Plugin files sit in the repository root (`manifest.json`, `Panel.qml`, `Model.js`, `i18n/`), as the Omarchy marketplace requires. No symlinks inside the folder: `omarchy plugin validate` rejects them.
 - All interface text goes through `i18n/en.json`.
+- Listing and README text: pausing on lock or suspend is a setting, so it is always described as optional (Erik 2026-11-29: "muss als optional gekennzeichnet werden").
 - Logic belongs in `Model.js` (no QML) and gets a case in `tests/`. Before and after every change: `node tests/model.test.js && node tests/model-extreme.test.js && omarchy plugin validate .`
 - The data file must never be overwritten unless it was read completely (`Model.check`). Do not weaken this lock.
 - Show any text from files or input with `textFormat: Text.PlainText`.
@@ -13,12 +14,25 @@ Omarchy bar plugin "Omahours" (Quickshell/QML). Public repository: nothing priva
 - `todo/` holds private notes and is ignored by Git; nothing from it belongs in public files.
 - Every release gets a Git tag `vX.Y.Z` matching `version` in `manifest.json` and the heading in `CHANGELOG.md`.
 
-## Preview image (`preview.png`)
+## README media (`preview.png`, `demo.gif`)
 
-- Four tiles in a 2×2 grid: Tokyo Night, Catppuccin, Gruvbox, Catppuccin Latte (at least one light theme).
+`scripts/demo-media.sh preview` and `scripts/demo-media.sh video` record both with demo data and restore the desktop afterwards. Its header lists the assumptions (display size, widget position); check the coordinates against one screenshot before a run on another setup. Both take over mouse, keyboard and screen for 1–2 minutes.
+
+### Preview image
+
+- Fonts with clearly different shapes, popular ones: coding fonts that share width and stroke (JetBrains Mono, Fira Code, Cascadia Mono, Victor Mono) look the same at bar size (Erik 2026-11-29: "die vier fonts sehen nach wie vor alle fast gleich aus").
+- Themes with clearly different colors; two dark blue tiles next to each other are too similar (Erik 2026-11-29: "die beiden oberen sind zu ähnlich").
+- Four tiles in a 2×2 grid, each with its own font: Tokyo Night with JetBrains Mono, Everforest with Monaspace Radon, Gruvbox with IBM Plex Mono (`BlexMono Nerd Font`), Catppuccin Latte with Space Mono (at least one light theme). The panel uses the bar font, which follows the `monospace` entry in `~/.config/fontconfig/fonts.conf`; change that file and run `omarchy restart shell` instead of `omarchy font set`, which also rewrites terminal configs and can send notifications.
 - Demo data, never real projects: "AI slop coding" 23m (last used, running), "Ricing Hyprland" 22h2m, "Endless Zoom Calls" 42h13m, "Doomscrolling" 40m. The timer is always running, so the bar and the first row are green, never the paused red.
 - Point the `dataFile` setting at a demo file outside the repository, start it with `omarchy-shell omahours toggle`, open the panel with `omarchy-shell omahours open`.
 - Empty workspace (no windows behind the panel), bar with the theme's own background (no transparent-bar override), panel opened from the bar.
-- Crop: the bar section with the timer on top, about 15 logical px of space left, right and below the panel.
+- Crop: the bar section with the timer on top, about 15 logical px of space left of and below the panel; on the right the crop ends at the screen edge.
 - Afterwards restore the theme, workspace and every setting changed for the shot.
+
+### Demo GIF
+
+- One GIF below the feature list, no MP4: GitHub plays the GIF inline and loops it. About 700 px wide, 15 fps, around 1 MB, 25–30 s.
+- Same demo data and theme rules as the preview; Tokyo Night with the default font.
+- Content, in this order: open the list from the bar, create "Fanboying", edit that same new row with `+22m`, start it and let the seconds run for 3 s, switch back to "AI slop coding" for 3 s, close the list, stop with a right click in the bar. Confirm with the check icon, not Enter: the cursor moves to it and waits 500 ms first, so viewers see what saves (Erik 2026-11-29). No fast-forward.
+- The cursor must be visible: frames come from `grim -c`; `wf-recorder` leaves the cursor out and `gpu-screen-recorder` does not start on Apple Silicon. Real clicks cannot be injected; moving the cursor does not select a panel row either, so keys (`n`, `e`, `j`, `k`, Enter) do the work while the cursor shows where. Hover over the bar timer brings up a tooltip after a moment, so the cursor leaves the bar right after the last click.
 
