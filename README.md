@@ -1,6 +1,6 @@
 # Omahours
 
-Time tracking that takes as little room as possible in your Omarchy bar ($\color{#4ade80}\texttt{4h37m}$) and is super easy to use.
+Time tracking that takes as little room as possible in your [Omarchy](https://omarchy.org) bar ($\color{#4ade80}\texttt{4h37m}$) and is super easy to use.
 
 Right-click starts or pauses, left-click switches projects. If you like, the clock stops while the screen is locked. Your times stay in one small file on your machine: no account, no cloud, nothing sent anywhere.
 
@@ -13,7 +13,8 @@ Right-click starts or pauses, left-click switches projects. If you like, the clo
 - Optional: locking the screen or suspending pauses it, and it continues when you're back.
 - Green while running, red while paused, readable on every theme, or plain like your other bar icons.
 - Every action has a keyboard shortcut.
-- The file is plain JSON. Keep it in your Dropbox, or any other folder you sync, and your times follow you to your other machines.
+- Translated into 19 languages; the panel follows your Omarchy language.
+- The file is plain JSON. Keep it in any folder you sync, and your times follow you to your other machines.
 
 ![Omahours demo: add a project, add time, start, switch, stop](demo.gif)
 
@@ -45,13 +46,13 @@ Each row: project, time, buttons to start or pause, edit, delete. `+ New` adds a
 
 | Key | Action |
 |---|---|
-| `j` `k` or arrows | select |
-| `Enter` `Space` | start or pause |
-| `e` | edit |
-| `d` | delete |
-| `n` | new project |
-| `s` | settings |
-| `Esc` | back or close |
+| <kbd>j</kbd> <kbd>k</kbd> or <kbd>↑</kbd> <kbd>↓</kbd> | select |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | start or pause |
+| <kbd>e</kbd> | edit |
+| <kbd>d</kbd> <kbd>x</kbd> <kbd>Del</kbd> | delete |
+| <kbd>n</kbd> | new project |
+| <kbd>s</kbd> | settings |
+| <kbd>Esc</kbd> | back or close |
 
 The time field starts with the current time and the cursor behind it. Type `+22m` to get `31h15m+22m`, or clear the field to set a new time. The field accepts:
 
@@ -71,13 +72,15 @@ Two switches behind the gear, both on by default:
 - Pause on lock/suspend: off keeps the timer running. A project you paused yourself never restarts.
 - Colored timer: off uses the bar icon color, dimmed while paused.
 
+Below them, the data file's path. Click it to open its folder in your file manager.
+
 The data file is set in the widget's entry in `~/.config/omarchy/shell.json`:
 
 ```json
-{ "id": "io.github.duderik.omahours", "dataFile": "~/Dropbox/omahours/projects.json" }
+{ "id": "io.github.duderik.omahours", "dataFile": "~/.local/share/omahours/omahours.json" }
 ```
 
-Default: `~/.local/share/omahours/projects.json`.
+This is the default; any other path works, for example a folder you sync. Installs from before 1.2 keep using `projects.json` in the same folder.
 
 ## Data
 
@@ -94,11 +97,12 @@ The tests need Node.js.
 ```sh
 node tests/model.test.js
 node tests/model-extreme.test.js
+node tests/i18n.test.js
 ```
 
 ## Thanks
 
-Omahours is inspired by [Billing Timer](https://apps.apple.com/us/app/billing-timer/id892142032), a wonderfully simple project timer for the macOS menu bar.
+Omahours is inspired by Billing Timer by Alexander Bialiauski (for unknown reasons no longer available on Homebrew), a wonderfully simple project timer for the macOS menu bar.
 
 ## License
 

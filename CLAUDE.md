@@ -3,9 +3,9 @@
 Omarchy bar plugin "Omahours" (Quickshell/QML). Public repository: nothing private goes in here, no paths, names or data from a personal machine. Everything is in English.
 
 - Plugin files sit in the repository root (`manifest.json`, `Panel.qml`, `Model.js`, `i18n/`), as the Omarchy marketplace requires. No symlinks inside the folder: `omarchy plugin validate` rejects them.
-- All interface text goes through `i18n/en.json`.
+- All interface text goes through `i18n/en.json`; every other file in `i18n/` carries the same keys (checked by `tests/i18n.test.js`). Key names (Enter, Esc, shortcuts) and the time syntax (`h`, `m`) stay English.
 - Listing and README text: pausing on lock or suspend is a setting, so it is always described as optional (Erik 2026-11-29: "muss als optional gekennzeichnet werden").
-- Logic belongs in `Model.js` (no QML) and gets a case in `tests/`. Before and after every change: `node tests/model.test.js && node tests/model-extreme.test.js && omarchy plugin validate .`
+- Logic belongs in `Model.js` (no QML) and gets a case in `tests/`. Before and after every change: `node tests/model.test.js && node tests/model-extreme.test.js && node tests/i18n.test.js && omarchy plugin validate .`
 - The data file must never be overwritten unless it was read completely (`Model.check`). Do not weaken this lock.
 - Show any text from files or input with `textFormat: Text.PlainText`.
 - No network access, no privilege escalation, no services: the marketplace security check flags even a mention of such commands in the README or code.
@@ -13,6 +13,7 @@ Omarchy bar plugin "Omahours" (Quickshell/QML). Public repository: nothing priva
 - After code changes run `omarchy restart shell`; a plain reload keeps the old version running.
 - `todo/` holds private notes and is ignored by Git; nothing from it belongs in public files.
 - Every release gets a Git tag `vX.Y.Z` matching `version` in `manifest.json` and the heading in `CHANGELOG.md`.
+- After a release push, switch the open marketplace verification request (`[Verify]: Omahours …` in `omacom/omarchy-plugin-marketplace`) to the new version and full commit SHA, and close older open requests as superseded, instead of opening another one (Erik 2026-11-29: "in zukunft ähnlich automatisch so machen"). No open request: a new one through the "Plugin verification" form, "Verify and publish a newer upstream commit".
 
 ## README media (`preview.png`, `demo.gif`)
 

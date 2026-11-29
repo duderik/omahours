@@ -94,7 +94,10 @@ Panel {
   // Short name used for folders, IPC and log lines. Renaming the plugin
   // means changing this, moduleName/ipcTarget above and manifest.json.
   readonly property string slug: "omahours"
-  readonly property string defaultDataPath: home + "/.local/share/" + slug + "/projects.json"
+  readonly property string defaultDir: home + "/.local/share/" + slug
+  // "": not checked yet; see Model.defaultDataFile for the other values.
+  property string legacyDefault: ""
+  readonly property string defaultDataPath: Model.defaultDataFile(defaultDir, legacyDefault)
   readonly property string dataPath: expandPath(setting("dataFile", "")) || defaultDataPath
   property string activePath: ""   // the file actually read and written
   property string dirReadyFor: ""    // activePath whose folder exists
@@ -134,9 +137,19 @@ Panel {
       bar.shell.updateEntryInline(moduleName, entry)
   }
 
+  // Settings rows: 0 and 1 are switches, 2 shows the data file's folder.
+  readonly property int settingsCount: 3
   function toggleSetting(i) {
     if (i === 0) persistSettings({ pauseOnLock: !pauseOnLock })
-    else persistSettings({ coloredBar: !coloredBar })
+    else if (i === 1) persistSettings({ coloredBar: !coloredBar })
+    else showDataFolder()
+  }
+
+  // Opens the folder in the default file manager; the panel closes so the
+  // file manager gets the focus.
+  function showDataFolder() {
+    Qt.openUrlExternally(Model.fileUrl(dirOf(activePath)))
+    close()
   }
 
   readonly property int projectCount: store.projects.length
@@ -410,12 +423,26 @@ Panel {
   onRunningIndexChanged: lastTick = Date.now()
 
   // Deferred so the bar has injected the widget settings first.
-  Component.onCompleted: Qt.callLater(function() {
-    root.started = true
+  // Also waits for the check for an old default file, so the first file
+  // opened is already the right one.
+  property bool settingsReady: false
+  Component.onCompleted: Qt.callLater(function() { root.settingsReady = true; root.start() })
+  function start() {
+    if (started || !settingsReady || legacyDefault === "") return
+    started = true
     makeHeartbeatDir.running = true
-    root.openDataFile()
-  })
+    openDataFile()
+  }
+  onLegacyDefaultChanged: start()
   onDataPathChanged: if (started) openDataFile()
+
+  FileView {
+    id: legacyDefaultFile
+    path: root.defaultDir + "/projects.json"
+    printErrors: false
+    onLoaded: root.legacyDefault = "found"
+    onLoadFailed: function(error) { root.legacyDefault = error === FileViewError.FileNotFound ? "missing" : "error" }
+  }
 
   Process {
     id: makeHeartbeatDir
@@ -598,7 +625,7 @@ Panel {
           return
         }
         if (root.mode === "settings") {
-          if (dy !== 0) root.settingsChoice = dy > 0 ? 1 : 0
+          if (dy !== 0) root.settingsChoice = Math.max(0, Math.min(root.settingsCount - 1, root.settingsChoice + dy))
           return
         }
         if (dy !== 0) {
@@ -697,6 +724,13 @@ Panel {
                 onClicked: root.toggleSetting(index)
               }
             }
+
+            DataFileRow {
+              width: parent.width
+              hasCursor: root.settingsChoice === 2
+              onHovered: function(on) { if (on) root.settingsChoice = 2 }
+              onClicked: root.showDataFolder()
+            }
           }
 
           // Bottom row: "+ New" on the left, the settings gear on the right.
@@ -728,7 +762,7 @@ Panel {
             anchors.right: parent.right
             anchors.rightMargin: Style.space(4)
             anchors.verticalCenter: parent.verticalCenter
-            iconText: "󰒓"
+            iconText: root.mode === "settings" ? "󰁍" : "󰒓"   // back arrow, gear
             tooltipText: root.mode === "settings" ? strings.t("settings.back") : strings.t("settings")
             foreground: root.mode === "settings" ? root.fg : root.dimColor
             onClicked: root.mode === "settings" ? root.cancelMode() : root.startSettings()
@@ -759,6 +793,75 @@ Panel {
   }
 
   // ------------------------------------------------------------ Components
+
+  // Looks like the switch rows above, with a folder icon in place of the switch.
+  component DataFileRow: BorderSurface {
+    id: fileRow
+    property bool hasCursor: false
+    signal clicked()
+    signal hovered(bool isHovered)
+    readonly property bool hot: hasCursor || fileMouse.containsMouse
+    implicitHeight: Math.max(54, fileContent.implicitHeight + Style.spacing.huge)
+    radius: Style.cornerRadius
+    color: Style.controlFill(false, hot, root.fg, Commons.Color.accent)
+    borderSpec: Border.controlSpec(hot ? "hover-cursor" : "normal", root.fg, Commons.Color.accent)
+    Behavior on color { ColorAnimation { duration: Style.duration(100) } }
+
+    Row {
+      id: fileContent
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.leftMargin: fileRow.borderLeft + Style.spacing.rowPaddingX
+      anchors.rightMargin: fileRow.borderRight + Style.spacing.rowPaddingX
+      spacing: Style.spacing.rowPaddingX
+
+      Column {
+        width: parent.width - folderIcon.width - parent.spacing
+        spacing: Style.spacing.xs
+        anchors.verticalCenter: parent.verticalCenter
+        Text {
+          textFormat: Text.PlainText
+          text: strings.t("settings.dataFile")
+          color: root.fg
+          font.family: root.fontName
+          font.pixelSize: Style.font.subtitle
+          font.bold: true
+          elide: Text.ElideRight
+          width: parent.width
+        }
+        Text {
+          textFormat: Text.PlainText
+          text: Model.homePath(root.activePath, root.home)
+          color: Qt.darker(root.fg, 1.5)
+          font.family: root.fontName
+          font.pixelSize: Style.font.caption
+          wrapMode: Text.WrapAnywhere
+          width: parent.width
+        }
+      }
+
+      Text {
+        id: folderIcon
+        textFormat: Text.PlainText
+        text: "󰪺"   // folder with a clock
+        color: root.fg
+        font.family: root.fontName
+        font.pixelSize: Style.font.iconLarge
+        anchors.verticalCenter: parent.verticalCenter
+      }
+    }
+
+    MouseArea {
+      id: fileMouse
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: fileRow.clicked()
+    }
+    HoverHandler { onHoveredChanged: fileRow.hovered(hovered) }
+    PanelToolTip { visible: fileMouse.containsMouse; text: strings.t("settings.dataFile.open") }
+  }
 
   component ActionIcon: PanelActionButton {
     foreground: root.fg

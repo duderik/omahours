@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "io.github.duderik.omahours",
   "name": "Omahours",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "author": "Erik Scholz",
   "license": "MIT",
-  "description": "Time tracking that takes only a few characters in your Omarchy bar and adapts to whichever Omarchy theme you use. Right-click starts or pauses, left-click opens your project list. Forgot the timer? Type +22m or -90m to fix it. Every action has a keyboard shortcut, and if you like, the timer pauses while the screen is locked. Your times stay in one plain JSON file you can sync, for example with Dropbox. No account, nothing sent anywhere.",
+  "description": "Time tracking that takes only a few characters in your Omarchy bar and adapts to whichever Omarchy theme you use. Right-click starts or pauses, left-click opens your project list. Forgot the timer? Type +22m or -90m to fix it. Every action has a keyboard shortcut, the panel speaks your Omarchy language, and if you like, the timer pauses while the screen is locked. Your times stay in one plain JSON file you can keep in any synced folder. No account, nothing sent anywhere.",
   "kinds": [
     "bar-widget"
   ],
@@ -29,7 +29,7 @@
         "type": "path",
         "label": "Data file",
         "defaultValue": "",
-        "description": "JSON file with your projects. Empty uses ~/.local/share/omahours/projects.json. A folder in Dropbox or another sync service works."
+        "description": "JSON file with your projects. Empty uses ~/.local/share/omahours/omahours.json. A synced folder works."
       },
       {
         "key": "pauseOnLock",

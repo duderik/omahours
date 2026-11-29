@@ -1,5 +1,5 @@
 const fs=require('fs');const path=require('path');const src=fs.readFileSync(process.argv[2]||path.join(__dirname,'..','Model.js'),'utf8').replace('.pragma library','');
-const M=new Function(src+';return {readable,contrast,read,serialize,format,formatSeconds,changeFrom,parseInput,applyInput,toggle,stopIfStale,timeOf,findProject,emptyState,fitWidth,pauseRunning,resume};')();
+const M=new Function(src+';return {readable,contrast,read,serialize,format,formatSeconds,changeFrom,parseInput,applyInput,toggle,stopIfStale,timeOf,findProject,emptyState,fitWidth,pauseRunning,resume,homePath,fileUrl,defaultDataFile};')();
 const a=require('assert');
 a.equal(M.format(0),'0m');a.equal(M.format(40*60000+59000),'40m');a.equal(M.format((22*60+2)*60000),'22h2m');a.equal(M.format(60*60000),'1h0m');
 const e=t=>{const r=M.parseInput(t);return r?r.kind+':'+r.ms/60000:null};
@@ -55,4 +55,10 @@ a.equal(M.changeFrom('31h15m','31h15m'),'');a.equal(M.changeFrom('31h15m','31h15
 a.ok(M.contrast(G,L)<4.5);a.ok(M.contrast(M.readable(G,L,4.5),L)>=4.5);a.deepEqual(M.readable(G,D,4.5),G);
 a.ok(M.contrast(M.readable({r:0.6,g:0.2,b:0.2},D,4.5),D)>=4.5);a.ok(M.contrast({r:0,g:0,b:0},{r:1,g:1,b:1})>20.9);}
 {const ar=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);a.equal(M.format((22*60+2)*60000,ar),'٢٢h٢m');a.equal(M.formatSeconds(40*60000+5000,ar),'٤٠m٠٥s');a.equal(M.format(0,ar),'٠m');}
+// Data file row: home as ~, folder URL keeps odd characters in the name
+a.equal(M.homePath('/home/u/.local/share/omahours/projects.json','/home/u'),'~/.local/share/omahours/projects.json');
+a.equal(M.homePath('/home/u','/home/u'),'~');a.equal(M.homePath('/home/user2/x','/home/u'),'/home/user2/x');a.equal(M.homePath('/mnt/x',''),'/mnt/x');
+a.equal(M.fileUrl('/home/u/My Times #1/?'),'file:///home/u/My%20Times%20%231/%3F');a.equal(M.fileUrl('/'),'file:///');
+// Default file: new name, an existing projects.json from older versions stays
+a.equal(M.defaultDataFile('/d','missing'),'/d/omahours.json');a.equal(M.defaultDataFile('/d','found'),'/d/projects.json');a.equal(M.defaultDataFile('/d','error'),'/d/projects.json');
 console.log('ok');

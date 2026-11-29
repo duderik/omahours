@@ -267,3 +267,24 @@ function fitWidth(needs, min, max) {
   for (var i = 0; i < needs.length; i++) if (needs[i] > w) w = needs[i]
   return Math.min(max, w)
 }
+
+// A path as people write it: the home folder as ~.
+function homePath(path, home) {
+  var p = String(path || "")
+  if (home && (p === home || p.indexOf(home + "/") === 0)) return "~" + p.substring(home.length)
+  return p
+}
+
+// file:// URL for a local path; each segment is escaped, so #, ? and spaces
+// stay part of the name.
+function fileUrl(path) {
+  return "file://" + String(path || "").split("/").map(encodeURIComponent).join("/")
+}
+
+// Default data file in `dir`. Versions up to 1.1.1 used projects.json; an
+// existing one keeps being used, so an update never starts with an empty list.
+// `legacy` is the result of reading the old file: "missing", "found" or
+// "error" (unreadable still counts as there and is shown as such).
+function defaultDataFile(dir, legacy) {
+  return dir + (legacy === "missing" ? "/omahours.json" : "/projects.json")
+}
