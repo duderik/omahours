@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 (2026-11-29)
+
+Project notes for contributors (`CLAUDE.md`) trimmed; no change to the plugin.
+
 ## 1.2.0 (2026-11-29)
 
 The panel follows the Omarchy language, with 19 translations besides English (keys and the time syntax stay English). The settings show the data file's path; a click opens its folder in the file manager. In the settings, a back arrow replaces the gear. New installs store their times in `~/.local/share/omahours/omahours.json`; an existing `projects.json` in that folder keeps being used. Listing and README no longer name a specific sync service. Keys in the README are shown as keys.

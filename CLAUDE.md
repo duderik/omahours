@@ -4,7 +4,7 @@ Omarchy bar plugin "Omahours" (Quickshell/QML). Public repository: nothing priva
 
 - Plugin files sit in the repository root (`manifest.json`, `Panel.qml`, `Model.js`, `i18n/`), as the Omarchy marketplace requires. No symlinks inside the folder: `omarchy plugin validate` rejects them.
 - All interface text goes through `i18n/en.json`; every other file in `i18n/` carries the same keys (checked by `tests/i18n.test.js`). Key names (Enter, Esc, shortcuts) and the time syntax (`h`, `m`) stay English.
-- Listing and README text: pausing on lock or suspend is a setting, so it is always described as optional (Erik 2026-11-29: "muss als optional gekennzeichnet werden").
+- Listing and README text: pausing on lock or suspend is a setting, so it is always described as optional.
 - Logic belongs in `Model.js` (no QML) and gets a case in `tests/`. Before and after every change: `node tests/model.test.js && node tests/model-extreme.test.js && node tests/i18n.test.js && omarchy plugin validate .`
 - The data file must never be overwritten unless it was read completely (`Model.check`). Do not weaken this lock.
 - Show any text from files or input with `textFormat: Text.PlainText`.
@@ -13,7 +13,7 @@ Omarchy bar plugin "Omahours" (Quickshell/QML). Public repository: nothing priva
 - After code changes run `omarchy restart shell`; a plain reload keeps the old version running.
 - `todo/` holds private notes and is ignored by Git; nothing from it belongs in public files.
 - Every release gets a Git tag `vX.Y.Z` matching `version` in `manifest.json` and the heading in `CHANGELOG.md`.
-- After a release push, switch the open marketplace verification request (`[Verify]: Omahours …` in `omacom/omarchy-plugin-marketplace`) to the new version and full commit SHA, and close older open requests as superseded, instead of opening another one (Erik 2026-11-29: "in zukunft ähnlich automatisch so machen"). No open request: a new one through the "Plugin verification" form, "Verify and publish a newer upstream commit".
+- After a release push, switch the open marketplace verification request (`[Verify]: Omahours …` in `omacom/omarchy-plugin-marketplace`) to the new version and full commit SHA, and close older open requests as superseded, instead of opening another one. No open request: a new one through the "Plugin verification" form, "Verify and publish a newer upstream commit".
 
 ## README media (`preview.png`, `demo.gif`)
 
@@ -22,7 +22,7 @@ Omarchy bar plugin "Omahours" (Quickshell/QML). Public repository: nothing priva
 ### Preview image
 
 - Fonts with clearly different shapes, popular ones: coding fonts that share width and stroke (JetBrains Mono, Fira Code, Cascadia Mono, Victor Mono) look the same at bar size (Erik 2026-11-29: "die vier fonts sehen nach wie vor alle fast gleich aus").
-- Themes with clearly different colors; two dark blue tiles next to each other are too similar (Erik 2026-11-29: "die beiden oberen sind zu ähnlich").
+- Themes with clearly different colors; two dark blue tiles next to each other are too similar.
 - Four tiles in a 2×2 grid, each with its own font: Tokyo Night with JetBrains Mono, Everforest with Monaspace Radon, Gruvbox with IBM Plex Mono (`BlexMono Nerd Font`), Catppuccin Latte with Space Mono (at least one light theme). The panel uses the bar font, which follows the `monospace` entry in `~/.config/fontconfig/fonts.conf`; change that file and run `omarchy restart shell` instead of `omarchy font set`, which also rewrites terminal configs and can send notifications.
 - Demo data, never real projects: "AI slop coding" 23m (last used, running), "Ricing Hyprland" 22h2m, "Endless Zoom Calls" 42h13m, "Doomscrolling" 40m. The timer is always running, so the bar and the first row are green, never the paused red.
 - Point the `dataFile` setting at a demo file outside the repository, start it with `omarchy-shell omahours toggle`, open the panel with `omarchy-shell omahours open`.

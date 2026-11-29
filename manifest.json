@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.duderik.omahours",
   "name": "Omahours",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": "Erik Scholz",
   "license": "MIT",
   "description": "Time tracking that takes only a few characters in your Omarchy bar and adapts to whichever Omarchy theme you use. Right-click starts or pauses, left-click opens your project list. Forgot the timer? Type +22m or -90m to fix it. Every action has a keyboard shortcut, the panel speaks your Omarchy language, and if you like, the timer pauses while the screen is locked. Your times stay in one plain JSON file you can keep in any synced folder. No account, nothing sent anywhere.",
