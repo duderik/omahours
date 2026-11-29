@@ -33,9 +33,25 @@ Panel {
 
   // ------------------------------------------------------------ Colors
 
-  readonly property color green: "#4ade80"
-  readonly property color darkRed: "#9e3a3a"
-  // Error red follows the theme; the bar keeps its fixed green and dark red.
+  // Running green and paused red, darkened or lightened until they stay
+  // readable on the theme's background (panel and bar separately).
+  readonly property color baseGreen: "#4ade80"
+  // Paused red needs only 3:1 (enough for this text size), so it stays a
+  // dark red on dark themes instead of turning pink.
+  readonly property color baseRed: "#c94040"
+  readonly property color darkRed: "#9e3a3a"   // delete button, white text on it
+  // Displayed numbers in the language's digits; the time field keeps 0-9
+  // because its text is read back as input.
+  function num(n) { return Commons.I18n.formatNumber(n, 0) }
+  function readableOn(c, bg, minRatio) {
+    var r = Model.readable({ r: c.r, g: c.g, b: c.b }, { r: bg.r, g: bg.g, b: bg.b }, minRatio || 4.5)
+    return Qt.rgba(r.r, r.g, r.b, 1)
+  }
+  readonly property color green: readableOn(baseGreen, Commons.Color.popups.background)
+  readonly property color pausedRed: readableOn(baseRed, Commons.Color.popups.background, 3)
+  readonly property color barGreen: readableOn(baseGreen, Commons.Color.bar.background)
+  readonly property color barRed: readableOn(baseRed, Commons.Color.bar.background, 3)
+  // Error red follows the theme.
   readonly property color errorRed: bar ? bar.urgent : Commons.Color.urgent
   readonly property color fg: bar ? bar.foreground : Commons.Color.foreground
   readonly property color dimColor: Qt.darker(fg, 1.55)
@@ -61,10 +77,13 @@ Panel {
   readonly property int maxPanelWidth: Style.space(380)
   // Narrowest panel: the editor row keeps a usable name field.
   readonly property int minPanelWidth: Style.space(120) + Style.space(92) + buttonsWidth
-    + Style.spacing.controlGap * 2 + panelChrome
+    + Math.max(0, timeFieldWidth - Style.space(92)) + Style.spacing.controlGap * 2 + panelChrome
+  // Fits a time with a change behind it, such as "999h59m+9h59m".
+  readonly property int timeFieldWidth: Math.max(Style.space(92),
+    Math.ceil(timeMetrics.advanceWidth("999h59m+9h59m")) + Style.spacing.controlPaddingX * 2)
   readonly property int panelWidth: unreadable ? maxPanelWidth : Model.fitWidth(store.projects.map(function(p) {
     return Style.space(12) + Math.ceil(titleMetrics.advanceWidth(p.name))
-      + Math.ceil(timeMetrics.advanceWidth(Model.format(Model.timeOf(p, now))))
+      + Math.ceil(timeMetrics.advanceWidth(Model.formatSeconds(Model.timeOf(p, now), num)))
       + Style.spacing.controlGap * 2 + buttonsWidth + panelChrome
   }), minPanelWidth, maxPanelWidth)
 
@@ -80,6 +99,7 @@ Panel {
   property string activePath: ""   // the file actually read and written
   property string dirReadyFor: ""    // activePath whose folder exists
   property string pendingWrite: ""    // a write waiting for its folder
+  property string privateFor: ""     // default path already limited to the user
   property bool started: false
   readonly property string heartbeatDir: home + "/.local/state/" + slug
   readonly property string heartbeatPath: heartbeatDir + "/heartbeat"
@@ -127,10 +147,10 @@ Panel {
   }
 
   readonly property string barText: unreadable ? "!"
-    : (lastProject ? Model.format(Model.timeOf(lastProject, now)) : "0m")
+    : Model.format(lastProject ? Model.timeOf(lastProject, now) : 0, num)
   // Neutral bar: the color of the other bar icons, dimmed while paused.
   readonly property color barColor: unreadable ? errorRed
-    : (!lastProject || !coloredBar ? (bar ? bar.barForeground : fg) : (lastProject.since > 0 ? green : darkRed))
+    : (!lastProject || !coloredBar ? (bar ? bar.barForeground : fg) : (lastProject.since > 0 ? barGreen : barRed))
   readonly property bool barDimmed: !unreadable && (!lastProject || (!coloredBar && lastProject.since <= 0))
 
   // ------------------------------------------------------------ Panel state
@@ -170,8 +190,11 @@ Panel {
     }
     // The folder is created on the first write, so an unused default path
     // leaves nothing behind.
+    // The default folder is private (0700); a chosen folder keeps its own rights.
     pendingWrite = json
-    makeDataDir.command = ["mkdir", "-p", dirOf(activePath)]
+    makeDataDir.command = activePath === defaultDataPath
+      ? ["mkdir", "-p", "-m", "700", dirOf(activePath)]
+      : ["mkdir", "-p", dirOf(activePath)]
     makeDataDir.running = true
   }
 
@@ -319,8 +342,10 @@ Panel {
     var nameOk = name !== "" && (match < 0 || match === i)
     var parsed = null
     var timeOk = true
-    if (i < 0 || String(timeText).trim() !== timeAtEditStart.trim()) {
-      parsed = Model.parseInput(timeText)
+    var change = Model.changeFrom(timeAtEditStart, timeText)
+    if (i < 0 && change === "") change = timeText
+    if (change !== "") {
+      parsed = Model.parseInput(change)
       timeOk = parsed !== null
     }
     nameInvalid = !nameOk
@@ -394,7 +419,7 @@ Panel {
 
   Process {
     id: makeHeartbeatDir
-    command: ["mkdir", "-p", root.heartbeatDir]
+    command: ["mkdir", "-p", "-m", "700", root.heartbeatDir]
     onExited: heartbeatFile.reload()
   }
 
@@ -445,6 +470,22 @@ Panel {
     // Only "file not found" means empty; any other read error blocks writing.
     onLoadFailed: function(error) { root.ingest("", error !== FileViewError.FileNotFound) }
     onFileChanged: reload()
+    // A new file gets the usual 0644 and later atomic writes keep it, so the
+    // default file and folder are limited to the user after the first save.
+    // This also covers files created by earlier versions.
+    onSaved: {
+      if (root.activePath !== root.defaultDataPath || root.privateFor === root.activePath) return
+      root.privateFor = root.activePath
+      makePrivate.command = ["chmod", "go=", root.dirOf(root.activePath), root.activePath]
+      makePrivate.running = true
+    }
+  }
+
+  Process {
+    id: makePrivate
+    onExited: function(code) {
+      if (code !== 0) console.warn(root.slug + ": cannot limit access to " + root.activePath)
+    }
   }
 
   // Display: minutes are enough, the bar lags at most 5 s.
@@ -505,6 +546,10 @@ Panel {
       root.toggleLast()
       return root.lastProject ? (root.lastProject.since > 0 ? "running" : "paused") : "no project"
     }
+
+    // Opens or closes the panel on the first bar, e.g. from a key binding.
+    function open(): void { if (root.isFirstInstance()) root.open() }
+    function close(): void { root.close() }
 
     function status(): string {
       return JSON.stringify({ last: root.store.last, display: root.barText, heartbeat: root.heartbeat, unreadable: root.unreadable, file: root.activePath, settings: root.settings, state: root.store })
@@ -756,6 +801,11 @@ Panel {
     readonly property bool isEditing: root.mode === "edit" && root.modeIndex === index
     readonly property bool isDeleting: root.mode === "delete" && root.modeIndex === index
     readonly property color rowColor: isRunning ? root.green : root.fg
+    // The time the bar shows has the bar's color here too, so it is clear
+    // which project the bar belongs to.
+    readonly property bool isLast: root.store.last !== "" && root.store.last === p.name
+    readonly property color timeColor: isLast && root.coloredBar
+      ? (isRunning ? root.green : root.pausedRed) : rowColor
 
     width: parent ? parent.width : 0
     spacing: Style.space(6)
@@ -806,8 +856,8 @@ Panel {
         // (buttons are equally wide in every row, digits are tabular).
         Text {
           textFormat: Text.PlainText
-          text: Model.format(Model.timeOf(row.p, root.now))
-          color: row.rowColor
+          text: Model.formatSeconds(Model.timeOf(row.p, root.now), root.num)
+          color: row.timeColor
           font.family: root.fontName
           font.pixelSize: Style.font.title
           font.features: { "tnum": 1 }
@@ -918,7 +968,7 @@ Panel {
       root.nameInvalid = false
       root.timeInvalid = false
       Qt.callLater(function() {
-        if (p) { timeField.forceActiveFocus(); timeField.selectAll() }
+        if (p) { timeField.forceActiveFocus(); timeField.cursorPosition = timeField.length }
         else nameField.forceActiveFocus()
       })
     }
@@ -931,6 +981,7 @@ Panel {
       InputField {
         id: nameField
         Layout.fillWidth: true
+        placeholderText: strings.t("title")
         invalid: root.nameInvalid
         onTextChanged: root.nameInvalid = false
         onSaveRequested: editor.submit()
@@ -938,8 +989,10 @@ Panel {
 
       InputField {
         id: timeField
-        Layout.preferredWidth: Style.space(92)
+        Layout.preferredWidth: root.timeFieldWidth
         invalid: root.timeInvalid
+        // Starts with the current time and the cursor behind it, so a typed
+        // change stays next to the time it changes: "31h15m+22m".
         onTextChanged: root.timeInvalid = false
         onSaveRequested: editor.submit()
       }
@@ -971,9 +1024,8 @@ Panel {
 
       // Example and effect alternate so each rule fills one grid row.
       Repeater {
-        model: ["help.set.example", "help.set", "help.add.example", "help.add",
-          "help.subtract.example", "help.subtract",
-          "help.reset.example", "help.reset"]
+        model: ["help.add.example", "help.add", "help.subtract.example", "help.subtract",
+          "help.set.example", "help.set", "help.reset.example", "help.reset"]
         delegate: HelpText {
           required property string modelData
           required property int index

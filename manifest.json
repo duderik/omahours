@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "io.github.duderik.omahours",
   "name": "Omahours",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Erik Scholz",
   "license": "MIT",
-  "description": "How long you have worked on each project, right in your bar. It pauses when you lock the screen. No account, nothing sent anywhere.",
+  "description": "Time tracking that takes as little room as possible in your Omarchy bar and is super easy to use. Pauses when you lock the screen. No account, no subscription, nothing sent anywhere.",
   "kinds": [
     "bar-widget"
   ],
@@ -43,7 +43,7 @@
         "type": "boolean",
         "label": "Colored timer",
         "defaultValue": true,
-        "description": "Green while running, dark red while paused. Off uses the bar icon color, dimmed while paused."
+        "description": "Green while running, red while paused. Off uses the bar icon color, dimmed while paused."
       }
     ]
   }

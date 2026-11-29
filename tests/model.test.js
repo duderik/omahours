@@ -1,5 +1,5 @@
 const fs=require('fs');const path=require('path');const src=fs.readFileSync(process.argv[2]||path.join(__dirname,'..','Model.js'),'utf8').replace('.pragma library','');
-const M=new Function(src+';return {read,serialize,format,parseInput,applyInput,toggle,stopIfStale,timeOf,findProject,emptyState,fitWidth,pauseRunning,resume};')();
+const M=new Function(src+';return {readable,contrast,read,serialize,format,formatSeconds,changeFrom,parseInput,applyInput,toggle,stopIfStale,timeOf,findProject,emptyState,fitWidth,pauseRunning,resume};')();
 const a=require('assert');
 a.equal(M.format(0),'0m');a.equal(M.format(40*60000+59000),'40m');a.equal(M.format((22*60+2)*60000),'22h2m');a.equal(M.format(60*60000),'1h0m');
 const e=t=>{const r=M.parseInput(t);return r?r.kind+':'+r.ms/60000:null};
@@ -49,4 +49,10 @@ a.equal(M.pauseRunning(P,1000),'');a.equal(M.resume(P,'',2000),false);a.equal(P.
 let O=M.read('{"projects":[{"name":"A","ms":0,"since":0},{"name":"B","ms":0,"since":5000}],"last":"B"}');
 a.equal(M.resume(O,'A',9000),false);a.equal(O.projects[0].since,0);a.equal(O.projects[1].since,5000); // another runs meanwhile
 a.equal(M.resume(O,'gone',9000),false);                    // deleted or renamed meanwhile
+a.equal(M.formatSeconds(0),'0m00s');a.equal(M.formatSeconds(40*60000+5000),'40m05s');a.equal(M.formatSeconds(3600000+59999),'1h0m59s');a.equal(M.formatSeconds(-5),'0m00s');
+a.equal(M.changeFrom('31h15m','31h15m'),'');a.equal(M.changeFrom('31h15m','31h15m+22m'),'+22m');a.equal(M.changeFrom('31h15m','31h15m -1h'),'-1h');a.equal(M.changeFrom('31h15m','2h'),'2h');a.equal(M.changeFrom('31h15m','+5m'),'+5m');a.equal(M.changeFrom('31h15m','31h15m+'),'+');a.equal(M.parseInput(M.changeFrom('31h15m','31h15m+')),null);a.equal(M.changeFrom('31h15m','31h15m5'),'31h15m5');
+{const G={r:0x4a/255,g:0xde/255,b:0x80/255},L={r:0xef/255,g:0xf1/255,b:0xf5/255},D={r:0x1a/255,g:0x1b/255,b:0x26/255};
+a.ok(M.contrast(G,L)<4.5);a.ok(M.contrast(M.readable(G,L,4.5),L)>=4.5);a.deepEqual(M.readable(G,D,4.5),G);
+a.ok(M.contrast(M.readable({r:0.6,g:0.2,b:0.2},D,4.5),D)>=4.5);a.ok(M.contrast({r:0,g:0,b:0},{r:1,g:1,b:1})>20.9);}
+{const ar=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);a.equal(M.format((22*60+2)*60000,ar),'٢٢h٢m');a.equal(M.formatSeconds(40*60000+5000,ar),'٤٠m٠٥s');a.equal(M.format(0,ar),'٠m');}
 console.log('ok');

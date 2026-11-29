@@ -182,10 +182,21 @@ function stopIfStale(store, heartbeat, now) {
 }
 
 // 40m, 22h2m; whole minutes, rounded down.
-function format(ms) {
+// num writes a whole number in the language's digits (the panel passes
+// Commons.I18n.formatNumber); without it the digits stay 0-9.
+function format(ms, num) {
+  var n = num || String
   var min = Math.floor(Math.max(0, ms) / MINUTE)
-  if (min < 60) return min + "m"
-  return Math.floor(min / 60) + "h" + (min % 60) + "m"
+  if (min < 60) return n(min) + "m"
+  return n(Math.floor(min / 60)) + "h" + n(min % 60) + "m"
+}
+
+// Panel list: the bar format plus seconds, always two digits so the column
+// keeps its width while the time runs ("40m05s", "1h0m59s").
+function formatSeconds(ms, num) {
+  var n = num || String
+  var sec = Math.floor(Math.max(0, ms) / 1000) % 60
+  return format(ms, n) + (sec < 10 ? n(0) : "") + n(sec) + "s"
 }
 
 // Time input. "23h", "1h30", "1h30m", "90m", "90" set the time, a
@@ -211,6 +222,42 @@ function parseInput(text) {
 function applyInput(currentMs, e) {
   var n = e.kind === "add" ? currentMs + e.ms : (e.kind === "subtract" ? currentMs - e.ms : e.ms)
   return Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, n))
+}
+
+// Time field while editing. It starts with the current time; the change is
+// what was typed: "" if nothing changed, "+22m" for "31h15m+22m" (the
+// appended part applies to the time at saving), otherwise the whole text.
+function changeFrom(startText, text) {
+  var start = String(startText || "").replace(/\s+/g, "")
+  var t = String(text || "").replace(/\s+/g, "")
+  if (t === start) return ""
+  if (start !== "" && t.indexOf(start) === 0 && /^[+-]/.test(t.substring(start.length)))
+    return t.substring(start.length)
+  return String(text || "")
+}
+
+// Colors as { r, g, b } from 0 to 1. Contrast ratio as in WCAG 2.
+function luminance(c) {
+  function ch(v) { return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) }
+  return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b)
+}
+
+function contrast(a, b) {
+  var x = luminance(a), y = luminance(b)
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+}
+
+// The color itself if it reaches minRatio on bg, otherwise mixed toward black
+// (light background) or white (dark background) just far enough.
+function readable(c, bg, minRatio) {
+  if (contrast(c, bg) >= minRatio) return c
+  var to = luminance(bg) > 0.18 ? 0 : 1
+  var out = c
+  for (var t = 0.05; t <= 1.0001; t += 0.05) {
+    out = { r: c.r + (to - c.r) * t, g: c.g + (to - c.g) * t, b: c.b + (to - c.b) * t }
+    if (contrast(out, bg) >= minRatio) return out
+  }
+  return out
 }
 
 // Panel width: as wide as the widest row needs, within min … max. Wider rows

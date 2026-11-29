@@ -1,6 +1,6 @@
 # Omahours
 
-How long you've worked on each project, right in your Omarchy bar: $\color{#4ade80}\texttt{4h37m}$
+Time tracking that takes as little room as possible in your Omarchy bar ($\color{#4ade80}\texttt{4h37m}$) and is super easy to use.
 
 Right-click starts or pauses, left-click switches projects. Lock the screen and the clock stops with you. Your times stay in one small file on your machine: no account, no cloud, nothing sent anywhere.
 
@@ -11,7 +11,7 @@ Right-click starts or pauses, left-click switches projects. Lock the screen and 
 - The bar shows your last project's time in whole minutes: `40m`, `22h2m`.
 - One project runs at a time; starting another pauses the current one.
 - Suspend pauses it too, and it continues when you're back.
-- Green while running, dark red while paused, or plain like your other bar icons.
+- Green while running, red while paused, readable on every theme, or plain like your other bar icons.
 - Every panel action has a key.
 - The file is plain JSON. Keep it in your Dropbox, or any other folder you sync, and your times follow you to your other machines.
 
@@ -51,14 +51,14 @@ Each row: project, time, buttons to start or pause, edit, delete. `+ New` adds a
 | `s` | settings |
 | `Esc` | back or close |
 
-The time field accepts:
+The time field starts with the current time and the cursor behind it. Type `+22m` to get `31h15m+22m`, or clear the field to set a new time. The field accepts:
 
 | Input | Effect |
 |---|---|
-| `2h22m`, `1h30`, `90m` | sets |
-| `+2h22m` | adds |
-| `-90m` | subtracts, not below zero |
-| `0` | resets |
+| `31h15m+22m` | adds 22 minutes |
+| `31h15m-90m` | subtracts 90 minutes, not below zero |
+| `2h22m`, `1h30`, `90m` in an empty field | sets a new time |
+| `0` in an empty field | resets |
 
 Invalid input turns the field red and saves nothing: an empty or duplicate name, an unreadable time, more than 99999h. Names are case-sensitive: `abc` and `ABC` are two projects.
 
@@ -93,6 +93,10 @@ The tests need Node.js.
 node tests/model.test.js
 node tests/model-extreme.test.js
 ```
+
+## Thanks
+
+Omahours is inspired by [Billing Timer](https://apps.apple.com/us/app/billing-timer/id892142032), a wonderfully simple project timer for the macOS menu bar.
 
 ## License
 
