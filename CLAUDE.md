@@ -3,6 +3,7 @@
 Omarchy bar plugin "Omahours" (Quickshell/QML). Public repository: nothing private goes in here, no paths, names or data from a personal machine. Everything is in English.
 
 - Plugin files sit in the repository root (`manifest.json`, `Panel.qml`, `Model.js`, `i18n/`), as the Omarchy marketplace requires. No symlinks inside the folder: `omarchy plugin validate` rejects them.
+- Before translating, look up Omarchy's own terms in `/usr/share/omarchy/default/i18n/<lang>/{shell,menu,cli,keybindings}.json` and use them as glossary (German: Hibernate is "Ruhezustand", Suspend is "Standby").
 - All interface text goes through `i18n/en.json`; every other file in `i18n/` carries the same keys (checked by `tests/i18n.test.js`). Key names (Enter, Esc, shortcuts) and the time syntax (`h`, `m`) stay English.
 - Listing and README text: pausing on lock or suspend is a setting, so it is always described as optional.
 - Logic belongs in `Model.js` (no QML) and gets a case in `tests/`. Before and after every change: `node tests/model.test.js && node tests/model-extreme.test.js && node tests/i18n.test.js && omarchy plugin validate .`
@@ -13,7 +14,7 @@ Omarchy bar plugin "Omahours" (Quickshell/QML). Public repository: nothing priva
 - After code changes run `omarchy restart shell`; a plain reload keeps the old version running.
 - `todo/` holds private notes and is ignored by Git; nothing from it belongs in public files.
 - Every release gets a Git tag `vX.Y.Z` matching `version` in `manifest.json` and the heading in `CHANGELOG.md`.
-- After a release push, switch the open marketplace verification request (`[Verify]: Omahours …` in `omacom/omarchy-plugin-marketplace`) to the new version and full commit SHA, and close older open requests as superseded, instead of opening another one. No open request: a new one through the "Plugin verification" form, "Verify and publish a newer upstream commit".
+- After a release push, switch the open marketplace verification request (`[Verify]: Omahours …` in `omacom/omarchy-plugin-marketplace`) to the new version and full commit SHA, and close older open requests as superseded, instead of opening another one. No open request: a new one through the "Plugin verification" form, "Verify and publish a newer upstream commit". Fields: plugin ID `io.github.duderik.omahours`, repo URL, full 40-character SHA. Until a maintainer sets `approved-and-verified`, the old snapshot stays listed and the site shows "Update unverified". Find requests with `gh issue list --repo omacom/omarchy-plugin-marketplace --search omahours --state all`.
 
 ## README media (`preview.png`, `demo.gif`)
 
