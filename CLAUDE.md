@@ -18,7 +18,7 @@ Omarchy bar plugin "Omahours" (Quickshell/QML). Public repository: nothing priva
 
 ## README media (`preview.png`, `demo.gif`)
 
-`scripts/demo-media.sh preview` and `scripts/demo-media.sh video` record both with demo data and restore the desktop afterwards. Its header lists the assumptions (display size, widget position); check the coordinates against one screenshot before a run on another setup. Both take over mouse, keyboard and screen for 1–2 minutes.
+`scripts/demo-media.sh preview` and `scripts/demo-media.sh video` record both with demo data and restore the desktop afterwards. Its header lists the assumptions (display size, widget position); check the coordinates against one screenshot before a run on another setup. Both take over mouse, keyboard and screen for 1–2 minutes. The raw frames run to several GB in `/tmp` and once got in the way of an Omarchy update: the script deletes its work folder on exit unless `OMAHOURS_MEDIA_DIR` is set; after a run check that nothing is left in `/tmp`.
 
 ### Preview image
 
@@ -35,6 +35,6 @@ Omarchy bar plugin "Omahours" (Quickshell/QML). Public repository: nothing priva
 
 - One GIF below the feature list, no MP4: GitHub plays the GIF inline and loops it. About 700 px wide, 15 fps, around 1 MB, 25–30 s.
 - Same demo data and theme rules as the preview; Tokyo Night with the default font.
-- Content, in this order: open the list from the bar, create "Fanboying", edit that same new row with `+22m`, start it and let the seconds run for 3 s, switch back to "AI slop coding" for 3 s, close the list, stop with a right click in the bar. Confirm with the check icon, not Enter: the cursor moves to it and waits 500 ms first, so viewers see what saves (Erik 2026-11-29). No fast-forward.
-- The cursor must be visible: frames come from `grim -c`; `wf-recorder` leaves the cursor out and `gpu-screen-recorder` does not start on Apple Silicon. Real clicks cannot be injected; moving the cursor does not select a panel row either, so keys (`n`, `e`, `j`, `k`, Enter) do the work while the cursor shows where. Hover over the bar timer brings up a tooltip after a moment, so the cursor leaves the bar right after the last click.
+- Content, in this order: open the list from the bar, create "Fanboying", edit that same new row with `+22m`, start it and let the seconds run for 3 s, switch back to "AI slop coding" for 3 s, pause it, close the list. The video starts green (running) and ends on the red paused time in the bar, so both states show. Confirm with the check icon, not Enter: the cursor moves to it and waits 500 ms first, so viewers see what saves (Erik 2026-11-29). No fast-forward.
+- The cursor must be visible when something is clicked. Hyprland hides it on every key press, which is fine while typing; after a key that stands for a click the script nudges the cursor by 1 px, which brings it back. Frames come from `grim -c`; `wf-recorder` leaves the cursor out and `gpu-screen-recorder` does not start on Apple Silicon. Real clicks cannot be injected; moving the cursor does not select a panel row either, so keys (`n`, `e`, `j`, `k`, Enter) do the work while the cursor shows where. Hover over the bar timer brings up a tooltip after a moment, so the cursor leaves the bar right after the last click.
 

@@ -16,7 +16,7 @@ Right-click starts or pauses, left-click switches projects. If you like, the clo
 - Translated into 19 languages; the panel follows your Omarchy language.
 - The file is plain JSON. Keep it in any folder you sync, and your times follow you to your other machines.
 
-![Omahours demo: add a project, add time, start, switch, stop](demo.gif)
+![Omahours demo: add a project, add time, start, switch, pause](demo.gif)
 
 ## Install
 
@@ -38,21 +38,11 @@ omarchy bar move io.github.duderik.omahours --section <section>
 omarchy plugin remove io.github.duderik.omahours
 ```
 
-Your projects stay (see Data). Omarchy drops the widget's settings, so set a custom data file again after reinstalling.
+Your projects stay (see Data).
 
 ## Panel
 
 Each row: project, time, buttons to start or pause, edit, delete. `+ New` adds a project, the gear opens the settings.
-
-| Key | Action |
-|---|---|
-| <kbd>j</kbd> <kbd>k</kbd> or <kbd>↑</kbd> <kbd>↓</kbd> | select |
-| <kbd>Enter</kbd> <kbd>Space</kbd> | start or pause |
-| <kbd>e</kbd> | edit |
-| <kbd>d</kbd> <kbd>x</kbd> <kbd>Del</kbd> | delete |
-| <kbd>n</kbd> | new project |
-| <kbd>s</kbd> | settings |
-| <kbd>Esc</kbd> | back or close |
 
 The time field starts with the current time and the cursor behind it. Type `+22m` to get `31h15m+22m`, or clear the field to set a new time. The field accepts:
 
@@ -64,6 +54,27 @@ The time field starts with the current time and the cursor behind it. Type `+22m
 | `0` in an empty field | resets |
 
 Invalid input turns the field red and saves nothing: an empty or duplicate name, an unreadable time, more than 99999h. Names are case-sensitive: `abc` and `ABC` are two projects.
+
+## Keyboard shortcuts
+
+From anywhere, after adding these lines to `~/.config/hypr/bindings.lua`:
+
+```lua
+o.bind("SUPER + ALT + P", "Omahours: start or pause", "omarchy-shell omahours toggle")
+o.bind("SUPER + ALT + O", "Omahours: project list", "omarchy-shell omahours open")
+```
+
+In the panel:
+
+| Key | Action |
+|---|---|
+| <kbd>j</kbd> <kbd>k</kbd> or <kbd>↑</kbd> <kbd>↓</kbd> | select |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | start or pause |
+| <kbd>e</kbd> | edit |
+| <kbd>d</kbd> <kbd>x</kbd> <kbd>Del</kbd> | delete |
+| <kbd>n</kbd> | new project |
+| <kbd>s</kbd> | settings |
+| <kbd>Esc</kbd> | back or close |
 
 ## Settings
 
@@ -80,7 +91,7 @@ The data file is set in the widget's entry in `~/.config/omarchy/shell.json`:
 { "id": "io.github.duderik.omahours", "dataFile": "~/.local/share/omahours/omahours.json" }
 ```
 
-This is the default; any other path works, for example a folder you sync. Installs from before 1.2 keep using `projects.json` in the same folder.
+This is the default; any other path works, for example a folder you sync.
 
 ## Data
 
@@ -90,19 +101,9 @@ Power loss or a shell crash while a project runs: on the next start, Omahours co
 
 An unreadable data file, after a broken edit or a sync conflict, shows `!` in the bar and the file name in the panel. Omahours won't write to it until it's fixed, so nothing in it is lost.
 
-## Tests
-
-The tests need Node.js.
-
-```sh
-node tests/model.test.js
-node tests/model-extreme.test.js
-node tests/i18n.test.js
-```
-
 ## Thanks
 
-Omahours is inspired by Billing Timer by Alexander Bialiauski (for unknown reasons no longer available on Homebrew), a wonderfully simple project timer for the macOS menu bar.
+Omahours is inspired by Billing Timer by Alexander Bialiauski, a wonderfully simple project timer for the macOS menu bar.
 
 ## License
 
