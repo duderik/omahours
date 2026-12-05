@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 (2026-12-05)
+
+README: a keyboard shortcuts section with two global bindings (start or pause, open the list) next to the panel keys, and shorter text without upgrade and contributor notes. New demo GIF with the cursor visible on every click, ending on the paused time. No change to the plugin.
+
 ## 1.2.1 (2026-11-29)
 
 Project notes for contributors (`CLAUDE.md`) trimmed; no change to the plugin.
